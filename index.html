@@ -101,6 +101,12 @@
     margin: 0 auto;
     padding: 8px 16px 40px;
   }
+  .section-note {
+    margin: 26px 4px 4px;
+    font-size: 13px;
+    color: #a58b78;
+    font-weight: 500;
+  }
   .month-heading {
     display: flex;
     align-items: center;
@@ -128,6 +134,7 @@
     gap: 14px;
     border: 1px solid #f5e6d8;
   }
+  .card.past { opacity: .62; }
   .date-badge {
     flex: 0 0 62px;
     align-self: flex-start;
@@ -137,10 +144,10 @@
     padding: 8px 4px 10px;
     line-height: 1.25;
   }
-  .date-badge .m { font-size: 12px; font-weight: 700; color: var(--brown); }
+  .date-badge .m { font-size: 12px; font-weight: 700; color: var(--brown); display: block; }
   .date-badge .d { font-size: 24px; font-weight: 800; color: var(--coral); display: block; }
-  .date-badge .dow { font-size: 11px; font-weight: 700; color: var(--brown); }
-  .date-badge.tbd .d { font-size: 16px; padding: 6px 0; }
+  .date-badge .d.small { font-size: 15px; padding: 5px 0; }
+  .date-badge .dow { font-size: 11px; font-weight: 700; color: var(--brown); display: block; }
 
   .card-body { flex: 1; min-width: 0; }
   .event-name {
@@ -188,20 +195,15 @@
   .src-link:hover { opacity: .85; }
   .src-link.instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366); }
   .src-link.x { background: #3d3d3d; }
+  .src-link.web { background: #b78b6a; }
   .tag {
     font-size: 11px;
     font-weight: 700;
     padding: 3px 10px;
     border-radius: 999px;
-    background: #f3eadf;
   }
   .tag.tbd { background: #fff0cc; color: #a07800; }
-  .empty-msg {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--brown);
-    font-weight: 700;
-  }
+  .tag.recurring { background: #e2f3e4; color: #3e7d4a; }
 
   footer {
     text-align: center;
@@ -209,6 +211,7 @@
     font-size: 12px;
     color: #a58b78;
     background: var(--peach);
+    margin-top: 30px;
   }
   footer .paw-row { margin-bottom: 6px; font-size: 16px; }
 </style>
@@ -237,81 +240,103 @@
   const list = document.getElementById("event-list");
   const filtersEl = document.getElementById("filters");
 
-  // sort by date (unknown-day dates go last within month)
-  const events = EVENTS.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const now = new Date();
+  const todayStr = now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0");
 
-  const months = [...new Set(events.map(e => e.date.slice(0, 7)))];
+  const sorted = EVENTS.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const isPast = e => (e.date_end || e.date) < todayStr && !e.recurring;
+  const upcoming = sorted.filter(e => !isPast(e));
+  const past = sorted.filter(isPast);
 
-  function srcLabel(t) {
-    return t === "instagram" ? "Instagram" : t === "x" ? "X (Twitter)" : "公式サイト";
+  const months = [...new Set(upcoming.map(e => e.date.slice(0, 7)))];
+
+  const SRC = {
+    official:  { label: "公式サイト", icon: "🔗" },
+    instagram: { label: "Instagram", icon: "📸" },
+    x:         { label: "X (Twitter)", icon: "🐦" },
+    web:       { label: "紹介ページ", icon: "📄" }
+  };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
-  function srcIcon(t) {
-    return t === "instagram" ? "📸" : t === "x" ? "🐦" : "🔗";
+
+  function cardHTML(e, pastFlag) {
+    const d = new Date(e.date + "T00:00:00");
+    const badgeDay = e.recurring
+      ? '<span class="d small">定期</span>'
+      : e.day_tbd
+        ? '<span class="d small">未定</span>'
+        : `<span class="d">${d.getDate()}</span><span class="dow">(${DOW[d.getDay()]})</span>`;
+    const links = (e.links || []).map(l => {
+      const s = SRC[l.type] || SRC.web;
+      return `<a class="src-link ${l.type}" href="${esc(l.url)}" target="_blank" rel="noopener">${s.icon} ${s.label}</a>`;
+    }).join("");
+    const tags =
+      (e.recurring ? '<span class="tag recurring">🔁 定期開催</span>' : "") +
+      (e.confirmed ? "" : '<span class="tag tbd">⏳ 日程は例年からの見込み・要確認</span>');
+    return `
+      <article class="card${pastFlag ? " past" : ""}">
+        <div class="date-badge">
+          <span class="m">${d.getMonth() + 1}月</span>
+          ${badgeDay}
+        </div>
+        <div class="card-body">
+          <h2 class="event-name">${esc(e.name)}</h2>
+          <p class="event-date-text">📅 ${esc(e.date_text)}</p>
+          <p class="event-loc">📍 ${esc(e.location)}</p>
+          <p class="event-desc">${esc(e.description)}</p>
+          <div class="card-foot">${links}${tags}</div>
+        </div>
+      </article>`;
   }
 
-  function render(filterMonth) {
-    list.innerHTML = "";
-    let shown = events;
-    if (filterMonth !== "all") shown = events.filter(e => e.date.slice(0, 7) === filterMonth);
-    if (!shown.length) {
-      list.innerHTML = '<p class="empty-msg">この月のイベントは見つかりませんでした 🐕<br>また覗きに来てね!</p>';
-      return;
-    }
-    let curMonth = "";
-    shown.forEach(e => {
+  function renderGroup(events, pastFlag) {
+    let html = "", curMonth = "";
+    events.forEach(e => {
       const m = e.date.slice(0, 7);
       if (m !== curMonth) {
         curMonth = m;
-        const h = document.createElement("div");
-        h.className = "month-heading";
-        h.textContent = `🦴 ${Number(m.slice(5, 7))}月`;
-        list.appendChild(h);
+        html += `<div class="month-heading">🦴 ${Number(m.slice(5, 7))}月</div>`;
       }
-      const d = new Date(e.date + "T00:00:00");
-      const tbd = !e.confirmed && e.day_tbd;
-      const card = document.createElement("article");
-      card.className = "card";
-      card.innerHTML = `
-        <div class="date-badge${tbd ? " tbd" : ""}">
-          <span class="m">${d.getMonth() + 1}月</span>
-          <span class="d">${tbd ? "未定" : d.getDate()}</span>
-          ${tbd ? "" : `<span class="dow">(${DOW[d.getDay()]})</span>`}
-        </div>
-        <div class="card-body">
-          <h2 class="event-name">${e.name}</h2>
-          <p class="event-date-text">📅 ${e.date_text}</p>
-          <p class="event-loc">📍 ${e.location}</p>
-          <p class="event-desc">${e.description}</p>
-          <div class="card-foot">
-            <a class="src-link ${e.source_type}" href="${e.url}" target="_blank" rel="noopener">
-              ${srcIcon(e.source_type)} ${srcLabel(e.source_type)}で見る
-            </a>
-            ${e.confirmed ? "" : '<span class="tag tbd">⏳ 日程は例年からの予想・要確認</span>'}
-          </div>
-        </div>
-      `;
-      list.appendChild(card);
+      html += cardHTML(e, pastFlag);
     });
+    return html;
   }
 
-  // filter chips
-  const allChip = document.createElement("button");
-  allChip.className = "chip active";
-  allChip.textContent = "すべて";
-  allChip.onclick = () => select("all", allChip);
-  filtersEl.appendChild(allChip);
-  months.forEach(m => {
-    const c = document.createElement("button");
-    c.className = "chip";
-    c.textContent = `${Number(m.slice(5, 7))}月`;
-    c.onclick = () => select(m, c);
-    filtersEl.appendChild(c);
-  });
-  function select(m, chip) {
-    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
-    chip.classList.add("active");
-    render(m);
+  function render(filterMonth) {
+    if (filterMonth === "all") {
+      let html = renderGroup(upcoming, false);
+      if (past.length) {
+        html += '<p class="section-note">🌸 ここから下は 2026年上半期にすでに開催されたイベントです(多くは毎年恒例・来年の参考に)</p>';
+        html += renderGroup(past, true);
+      }
+      list.innerHTML = html;
+    } else {
+      const shown = upcoming.filter(e => e.date.slice(0, 7) === filterMonth);
+      list.innerHTML = shown.length
+        ? renderGroup(shown, false)
+        : '<p class="section-note" style="text-align:center;padding:50px 0;">この月のイベントは見つかりませんでした 🐕<br>また覗きに来てね!</p>';
+    }
   }
+
+  function addChip(label, value) {
+    const c = document.createElement("button");
+    c.className = "chip" + (value === "all" ? " active" : "");
+    c.textContent = label;
+    c.onclick = () => {
+      document.querySelectorAll(".chip").forEach(x => x.classList.remove("active"));
+      c.classList.add("active");
+      render(value);
+    };
+    filtersEl.appendChild(c);
+  }
+
+  addChip("すべて", "all");
+  months.forEach(m => addChip(`${Number(m.slice(5, 7))}月`, m));
 
   render("all");
 })();
