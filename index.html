@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>東京ドッグイベントカレンダー 2026 🐾</title>
+<meta name="description" content="2026年に東京で開催されるドッグイベント・犬のおでかけ情報を開催日順にまとめたカレンダーサイトです。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐶</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ec;
+    --peach: #ffe3d3;
+    --pink: #ffb7a5;
+    --coral: #ff8a70;
+    --brown: #7a5c48;
+    --dark-brown: #5b4234;
+    --white: #fffdf9;
+    --shadow: 0 4px 14px rgba(122, 92, 72, .12);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+    background: var(--cream);
+    color: var(--dark-brown);
+    line-height: 1.7;
+  }
+
+  /* ---------- header ---------- */
+  header {
+    background: linear-gradient(135deg, #ffd9c4 0%, #ffe9d6 50%, #fff3e4 100%);
+    padding: 40px 20px 56px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: -1px;
+    height: 28px;
+    background: var(--cream);
+    border-radius: 100% 100% 0 0;
+  }
+  .paw-row {
+    font-size: 20px;
+    letter-spacing: 14px;
+    opacity: .45;
+    margin-bottom: 8px;
+    user-select: none;
+  }
+  h1 {
+    font-size: clamp(24px, 6vw, 40px);
+    font-weight: 800;
+    color: var(--dark-brown);
+  }
+  h1 .dog { font-size: 1.1em; }
+  .subtitle {
+    margin-top: 10px;
+    font-size: clamp(13px, 3.5vw, 16px);
+    color: var(--brown);
+    font-weight: 500;
+  }
+
+  /* ---------- filter chips ---------- */
+  .filters {
+    max-width: 760px;
+    margin: 18px auto 0;
+    padding: 0 16px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    border: 2px solid var(--pink);
+    background: var(--white);
+    color: var(--brown);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .chip.active {
+    background: var(--coral);
+    border-color: var(--coral);
+    color: #fff;
+  }
+
+  /* ---------- main list ---------- */
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 8px 16px 40px;
+  }
+  .month-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 34px 4px 14px;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--coral);
+  }
+  .month-heading::after {
+    content: "";
+    flex: 1;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, var(--peach) 0 12px, transparent 12px 20px);
+    border-radius: 2px;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 18px 18px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 14px;
+    border: 1px solid #f5e6d8;
+  }
+  .date-badge {
+    flex: 0 0 62px;
+    align-self: flex-start;
+    background: var(--peach);
+    border-radius: 16px;
+    text-align: center;
+    padding: 8px 4px 10px;
+    line-height: 1.25;
+  }
+  .date-badge .m { font-size: 12px; font-weight: 700; color: var(--brown); }
+  .date-badge .d { font-size: 24px; font-weight: 800; color: var(--coral); display: block; }
+  .date-badge .dow { font-size: 11px; font-weight: 700; color: var(--brown); }
+  .date-badge.tbd .d { font-size: 16px; padding: 6px 0; }
+
+  .card-body { flex: 1; min-width: 0; }
+  .event-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--dark-brown);
+    margin-bottom: 2px;
+  }
+  .event-date-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--coral);
+    margin-bottom: 4px;
+  }
+  .event-loc {
+    font-size: 13px;
+    color: var(--brown);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .event-desc {
+    font-size: 13px;
+    color: #8a7160;
+    margin-bottom: 10px;
+  }
+  .card-foot {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .src-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: 999px;
+    color: #fff;
+    background: var(--coral);
+    transition: opacity .15s;
+  }
+  .src-link:hover { opacity: .85; }
+  .src-link.instagram { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366); }
+  .src-link.x { background: #3d3d3d; }
+  .tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f3eadf;
+  }
+  .tag.tbd { background: #fff0cc; color: #a07800; }
+  .empty-msg {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--brown);
+    font-weight: 700;
+  }
+
+  footer {
+    text-align: center;
+    padding: 28px 16px 40px;
+    font-size: 12px;
+    color: #a58b78;
+    background: var(--peach);
+  }
+  footer .paw-row { margin-bottom: 6px; font-size: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="paw-row">🐾 🐾 🐾</div>
+  <h1><span class="dog">🐶</span> 東京ドッグイベントカレンダー</h1>
+  <p class="subtitle">2026年に東京で開催される わんこイベント情報を開催日順にお届け 🦴</p>
+</header>
+
+<div class="filters" id="filters"></div>
+
+<main id="event-list"></main>
+
+<footer>
+  <div class="paw-row">🐾 🐾 🐾</div>
+  <p>各イベントの詳細・最新情報は必ず引用元(公式サイト・Instagram・X)でご確認ください。</p>
+  <p>掲載情報は変更・中止となる場合があります。</p>
+</footer>
+
+<script src="events.js"></script>
+<script>
+(function () {
+  const DOW = ["日", "月", "火", "水", "木", "金", "土"];
+  const list = document.getElementById("event-list");
+  const filtersEl = document.getElementById("filters");
+
+  // sort by date (unknown-day dates go last within month)
+  const events = EVENTS.slice().sort((a, b) => a.date.localeCompare(b.date));
+
+  const months = [...new Set(events.map(e => e.date.slice(0, 7)))];
+
+  function srcLabel(t) {
+    return t === "instagram" ? "Instagram" : t === "x" ? "X (Twitter)" : "公式サイト";
+  }
+  function srcIcon(t) {
+    return t === "instagram" ? "📸" : t === "x" ? "🐦" : "🔗";
+  }
+
+  function render(filterMonth) {
+    list.innerHTML = "";
+    let shown = events;
+    if (filterMonth !== "all") shown = events.filter(e => e.date.slice(0, 7) === filterMonth);
+    if (!shown.length) {
+      list.innerHTML = '<p class="empty-msg">この月のイベントは見つかりませんでした 🐕<br>また覗きに来てね!</p>';
+      return;
+    }
+    let curMonth = "";
+    shown.forEach(e => {
+      const m = e.date.slice(0, 7);
+      if (m !== curMonth) {
+        curMonth = m;
+        const h = document.createElement("div");
+        h.className = "month-heading";
+        h.textContent = `🦴 ${Number(m.slice(5, 7))}月`;
+        list.appendChild(h);
+      }
+      const d = new Date(e.date + "T00:00:00");
+      const tbd = !e.confirmed && e.day_tbd;
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="date-badge${tbd ? " tbd" : ""}">
+          <span class="m">${d.getMonth() + 1}月</span>
+          <span class="d">${tbd ? "未定" : d.getDate()}</span>
+          ${tbd ? "" : `<span class="dow">(${DOW[d.getDay()]})</span>`}
+        </div>
+        <div class="card-body">
+          <h2 class="event-name">${e.name}</h2>
+          <p class="event-date-text">📅 ${e.date_text}</p>
+          <p class="event-loc">📍 ${e.location}</p>
+          <p class="event-desc">${e.description}</p>
+          <div class="card-foot">
+            <a class="src-link ${e.source_type}" href="${e.url}" target="_blank" rel="noopener">
+              ${srcIcon(e.source_type)} ${srcLabel(e.source_type)}で見る
+            </a>
+            ${e.confirmed ? "" : '<span class="tag tbd">⏳ 日程は例年からの予想・要確認</span>'}
+          </div>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  // filter chips
+  const allChip = document.createElement("button");
+  allChip.className = "chip active";
+  allChip.textContent = "すべて";
+  allChip.onclick = () => select("all", allChip);
+  filtersEl.appendChild(allChip);
+  months.forEach(m => {
+    const c = document.createElement("button");
+    c.className = "chip";
+    c.textContent = `${Number(m.slice(5, 7))}月`;
+    c.onclick = () => select(m, c);
+    filtersEl.appendChild(c);
+  });
+  function select(m, chip) {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    render(m);
+  }
+
+  render("all");
+})();
+</script>
+</body>
+</html>
